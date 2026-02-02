@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Penilaian Pemahaman Siswa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    textarea, input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2 id="title">Guru: Masukkan Soal</h2>
+  <div id="content"></div>
+</div>
+
+<script>
+let step = 1;
+let questions = [];
+
+function render() {
+  const content = document.getElementById("content");
+  const title = document.getElementById("title");
+
+  if (step === 1) {
+    title.innerText = "Guru: Masukkan Soal";
+    content.innerHTML = `
+      <textarea id="q" placeholder="Tulis soal"></textarea>
+      <button onclick="submitQuestion()">Lanjut</button>
+    `;
+  }
+
+  if (step === 2) {
+    title.innerText = "Murid: Jawab Soal";
+    content.innerHTML = `
+      <p>${questions[questions.length - 1].question}</p>
+      <input id="a" placeholder="Jawaban akhir">
+      <textarea id="e" placeholder="Penjelasan"></textarea>
+      <button onclick="submitAnswer()">Kirim Jawaban</button>
+    `;
+  }
+
+  if (step === 3) {
+    title.innerText = "Guru: Masukkan Soal Baru";
+    content.innerHTML = `
+      <textarea id="q" placeholder="Tulis soal sejenis"></textarea>
+      <button onclick="submitQuestion()">Lanjut</button>
+    `;
+  }
+
+  if (step === 4) {
+    analyze();
+  }
+}
+
+function submitQuestion() {
+  const q = document.getElementById("q").value;
+  questions.push({ question: q, answer: "", explanation: "" });
+  step = 2;
+  render();
+}
+
+function submitAnswer() {
+  const a = document.getElementById("a").value;
+  const e = document.getElementById("e").value;
+  questions[questions.length - 1].answer = a;
+  questions[questions.length - 1].explanation = e;
+
+  if (questions.length >= 2) {
+    step = 4;
+  } else {
+    step = 3;
+  }
+  render();
+}
+
+function analyze() {
+  const answers = questions.map(q => q.answer.toLowerCase());
+  const explanations = questions.map(q => q.explanation);
+
+  const consistent = answers.every(a => a === answers[0]);
+  let level = "menghafal";
+  let reason = "";
+
+  if (consistent && explanations.join(" ").length > 80) {
+    level = "sudah paham";
+    reason = "Jawaban konsisten dan penjelasan menunjukkan pemahaman konsep.";
+  } else if (explanations.join(" ").length > 40) {
+    level = "mulai paham";
+    reason = "Ada usaha memahami, tetapi masih terdapat kesalahan.";
+  } else {
+    level = "menghafal";
+    reason = "Jawaban belum menunjukkan proses berpikir yang jelas.";
+  }
+
+  document.getElementById("title").innerText = "Hasil Penilaian AI";
+  document.getElementById("content").innerHTML = `
+    <p><b>Kategori:</b> ${level}</p>
+    <p><b>Alasan:</b> ${reason}</p>
+    <button onclick="location.reload()">Ulangi</button>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
